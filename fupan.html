@@ -268,6 +268,13 @@ dialog::backdrop{background:rgba(10,14,20,.5)}
 .simple-review .fold-body .note{line-height:1.65}
 .simple-review .edfoot{gap:12px;flex-wrap:wrap}
 .simple-review .edfoot .btn{font-size:12px;padding:4px 0}
+.early-card{margin:0 0 14px;padding:14px 16px;border:1px solid var(--line,#343843);border-radius:14px;background:var(--surface)}
+.early-card h2{font-size:15px;margin:0 0 10px}.early-counts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.early-counts span,.early-counts small{display:block}.early-counts span{font-size:12px}.early-counts b{font-size:20px}
+.early-card details{margin-top:9px}.early-card summary{cursor:pointer;font-size:13px}.early-months{display:grid;gap:5px;margin-top:8px}
+.early-months div{display:flex;gap:5px 12px;flex-wrap:wrap;font-size:12px}.early-months b{min-width:65px}
+.early-editor .chips{margin-top:7px}.early-editor .cus{min-height:34px}
+@media(max-width:470px){.early-counts{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
 <body>
@@ -302,12 +309,14 @@ dialog::backdrop{background:rgba(10,14,20,.5)}
     <section id="memory"></section>
     <section id="stats"></section>
   </div>
+  <section id="earlyStats" aria-label="提前止盈统计"></section>
 
     <p class="note">时间口径：全部统一为北京时间；排序、月度分组、曲线及持仓时长均按北京时间计算。嘉盛和手工选择洛杉矶的时间自动换算，来源时间留底。</p>
 
   <section id="vList">
     <div class="listbar">
-      <label><input type="checkbox" id="onlyTodo"> 只看未完成复盘的</label>
+      <div><label><input type="checkbox" id="onlyTodo"> 只看未完成复盘的</label>
+      <label style="display:inline-block;margin-left:10px"><input type="checkbox" id="onlyEarly"> 只看提前止盈</label></div>
       <span class="note" id="saveState"></span>
     </div>
     <div id="list"></div>
@@ -401,7 +410,7 @@ const RELEASE_TRADES={
   "A50-20261201162815":{"market":"A50","marketName":"A50指数期货 CN2612.SG","side":"short","qty":1,"openTime":"2026-12-01 16:28:15","closeTime":"2026-12-02 10:56:29","openPrice":13033,"closePrice":12940,"pnl":88.8,"source":"manual","tz":"北京","note":{"tags":[],"text":"富途 CN2612.SG，1 手。市价卖空，限价买入平仓。盈利 93 点，毛利 93.00 美元；开仓和平仓费用各 2.10 美元，净利 88.80 美元。两张已撤销的买入挂单未计入成交。\n\n实际：在 12,940 手动提前止盈，扣费净赚 88.80 美元。复盘：以开仓价 13,033 做空计，原定 +150 点止盈（12,883）、-50 点止损（13,083）。从北京时间 12 月 2 日 10:56:29 平仓后，按同一合约 CN2612.SG 的行情核对先触及哪一边；顺序待核实，不计入实际盈亏。","lesson":"","tp":null,"sl":null,"after":"","riskAmount":null,"execution":"","afterVerified":false}}
 };
 const RELEASE_EXPORT_TIME_ALIASES={"A50-20261119183915":["2026-11-20 12:39:15","2026-11-20 13:01:13"],"USTECH100CFD-20261118180829":["2026-11-19 12:08:29","2026-11-19 16:45:25"]};
-const S={ready:false,trades:new Map(),mk:"ALL",side:"ALL",view:"list",onlyTodo:false,openId:null,drafts:{},mode:"local",db:null,dl:null,
+const S={ready:false,trades:new Map(),mk:"ALL",side:"ALL",view:"list",onlyTodo:false,onlyEarly:false,openId:null,drafts:{},mode:"local",db:null,dl:null,
   fileHandle:null,fileName:"",fileSaveTimer:null,fileSaving:false,fileDirty:false,curveView:null};
 
 /* ---------- storage ---------- */
@@ -624,6 +633,9 @@ function mergeFileTrades(arr){
     }
     const fn={...emptyNote(),...(body.note||{})},cn=noteOf(cur);
     if(!reviewed(cur)&&(fn.tags.length||fn.text.trim()||fn.lesson.trim())){S.trades.set(id,{...cur,note:fn});restored++}
+    else if(typeof cn.earlyExit!=="boolean"&&typeof fn.earlyExit==="boolean"){
+      S.trades.set(id,{...cur,note:{...cur.note,earlyExit:fn.earlyExit,earlyExitOutcome:fn.earlyExitOutcome}});restored++
+    }
   }
   return {added,restored};
 }
@@ -673,9 +685,9 @@ async function putTrade(id,body){
   else{const next=new Map(S.trades);next.set(id,body);if(!lsSave(next))throw new Error("存储写入失败");S.trades=next;onData(false)}
 }
 async function putNote(id,note){
-  const t=S.trades.get(id);if(t)S.trades.set(id,{...t,note});
+  const t=S.trades.get(id);
   if(S.db){await S.db.collection("trades").doc(id).update({note})}
-  else if(t){lsSave();onData(true)}
+  else if(t){const next=new Map(S.trades);next.set(id,{...t,note});if(!lsSave(next))throw new Error("存储写入失败");S.trades=next;onData(true)}
 }
 async function delTrade(id){
   if(S.db){await S.db.collection("trades").doc(id).delete()}
@@ -733,6 +745,21 @@ const noteOf=t=>{
   n.lesson="";
   return n;
 };
+// Recognize older records without rewriting their stored notes.
+function earlyMarked(n){
+  if(typeof n.earlyExit==="boolean")return n.earlyExit;
+  return (Array.isArray(n.tags)&&n.tags.includes(EARLY_TP))||
+    /手动(?:提前)?止盈|提前(?:止盈|离场|走了)/.test(String(n.text||""));
+}
+function earlyOutcome(n){
+  if(["tp","sl","pending"].includes(n.earlyExitOutcome))return n.earlyExitOutcome;
+  return n.afterVerified===true&&["tp","sl"].includes(n.after)?n.after:"pending";
+}
+function countEarly(list){
+  const s={total:0,tp:0,sl:0,pending:0};
+  for(const t of list){const n=noteOf(t);if(earlyMarked(n)){s.total++;s[earlyOutcome(n)]++}}
+  return s;
+}
 /* ---------- original-plan comparison: intentionally conservative ---------- */
 const numOrNull=v=>(v==null||v==="")?null:(Number.isFinite(+v)?+v:null);
 function planned(t,n){
@@ -755,7 +782,7 @@ function planned(t,n){
   }
   return result;
 }
-const reviewed=t=>{const n=noteOf(t);return !!(n.tags.length||n.text.trim()||n.lesson.trim()||n.tp!=null||n.sl!=null||n.riskAmount!=null||n.execution||n.after||n.afterVerified)};
+const reviewed=t=>{const n=noteOf(t);return !!(earlyMarked(n)||n.tags.length||n.text.trim()||n.lesson.trim()||n.tp!=null||n.sl!=null||n.riskAmount!=null||n.execution||n.after||n.afterVerified)};
 function reviewState(t){
   const n=noteOf(t);
   const decided=n.execution==="follow"||n.execution==="violate";
@@ -808,6 +835,7 @@ function tagStats(list){
 
 function renderTop(){
   const list=filtered();
+  renderEarlySummary(list);
   // memory card
   const bad=tagStats(list).filter(s=>!GOOD_TAGS.includes(s.tag)&&!NEUTRAL_TAGS.includes(s.tag));
   const mem=$("#memory");
@@ -840,6 +868,13 @@ function renderTop(){
     </div>
     ${n>1?`<div class="curve">${spark(curvePts)}</div>`:""}`;
   if(n>1)requestAnimationFrame(bindCurveHover);
+}
+function renderEarlySummary(list){
+  const box=$("#earlyStats"),expanded=!!box.querySelector("details")?.open, counts=countEarly(list), months=new Map();
+  for(const t of list){const key=t.closeTime.slice(0,7);if(!months.has(key))months.set(key,[]);months.get(key).push(t)}
+  const rate=list.length?(100*counts.total/list.length).toFixed(1)+"%":"—";
+  const rows=[...months].sort(([a],[b])=>b.localeCompare(a)).flatMap(([m,trades])=>{const s=countEarly(trades);return s.total?[`<div><b>${esc(m)}</b><span>${s.total}/${trades.length} 笔</span><span>先止盈 ${s.tp}</span><span>先止损 ${s.sl}</span><span>待核 ${s.pending}</span></div>`]:[]});
+  box.innerHTML=`<div class="early-card"><h2>提前止盈统计</h2><div class="early-counts"><div><span>提前止盈</span><b data-early-count="total">${counts.total}</b><small>${counts.total}/${list.length} 笔 · ${rate}</small></div><div><span>先到原止盈</span><b data-early-count="tp">${counts.tp}</b></div><div><span>先到原止损</span><b data-early-count="sl">${counts.sl}</b></div><div><span>待核实</span><b data-early-count="pending">${counts.pending}</b></div></div><p class="note" style="margin:9px 0 0">跟随品种与方向筛选。触价顺序只用于复盘，不计入实际盈亏。</p><details ${expanded?"open":""}><summary>按平仓月份查看</summary><div class="early-months">${rows.join("")||"<p class=\"note\">当前范围没有提前止盈记录。</p>"}</div></details></div>`;
 }
 function spark(points){
   return `<div class="curve-head"><div class="curve-titlebox"><span class="curve-title">累计盈亏曲线</span><span class="curve-hint">悬停看数值 · 放大后可拖动平移</span></div><div class="curve-controls" aria-label="资金曲线缩放"><button type="button" class="curve-zoom" data-curve-out title="缩小" aria-label="缩小">−</button><span class="curve-range" data-curve-range>全部</span><button type="button" class="curve-zoom" data-curve-in title="放大" aria-label="放大">＋</button><button type="button" class="curve-reset" data-curve-reset title="显示全部">全部</button></div></div>
@@ -915,10 +950,11 @@ function detailHtml(t){
 }
 function renderList(){
   let list=filtered();if(S.onlyTodo)list=list.filter(t=>reviewState(t)!=="complete"||t.id===S.openId);
+  if(S.onlyEarly)list=list.filter(t=>earlyMarked(noteOf(t)));
   const box=$("#list"),desktop=isDesktopList();
   if(!S.ready){box.innerHTML=`<div class="emptybox">正在加载…</div>`;return}
   if(!S.trades.size){box.innerHTML=`<div class="emptybox">还没有交易记录。点右上角「导入记录」，选择券商导出的交易历史文件。</div>`;return}
-  if(!list.length){box.innerHTML=`<div class="emptybox">${S.onlyTodo?"这里的交易已经完成结构化复盘。":"这个品种还没有交易。"}</div>`;return}
+  if(!list.length){box.innerHTML=`<div class="emptybox">${S.onlyEarly?"当前筛选下没有提前止盈的交易。":S.onlyTodo?"这里的交易已经完成结构化复盘。":"这个品种还没有交易。"}</div>`;return}
   if(desktop&&!list.some(t=>t.id===S.openId))S.openId=list[0].id;
   let html="",cur="",monthItems=[];
   const closeMonth=()=>{if(!monthItems.length)return;const s=monthItems.reduce((a,x)=>a+x.pnl,0);html+=`<div class="month"><span>${cur.slice(0,4)}年${+cur.slice(5)}月　${monthItems.length}笔</span><span class="num ${cls(s)}">${fmtPnl(s)}</span></div><div class="list">${monthItems.map(t=>`<article class="trade ${desktop?"compact ":""}${S.openId===t.id?"selected":""}" id="t-${esc(t.id)}" style="--mc:${mkInfo(t.market).color}"><button class="sum" data-open="${esc(t.id)}" aria-expanded="${S.openId===t.id}">${rowSummary(t,desktop)}</button>${!desktop&&S.openId===t.id?editorHtml(t):""}</article>`).join("")}</div>`;monthItems=[]};
@@ -943,6 +979,11 @@ function editorHtml(t,compact=false){
     <div class="chips execution-chips">${[["follow","按计划执行"],["violate","有偏离"],["unknown","暂不确定"]].map(([k,label])=>`<button type="button" class="cus" data-exec="${k}" aria-pressed="${(n.execution||"")===k}">${label}</button>`).join("")}</div>
     <p class="note" style="margin:6px 0 0">只看执行，不看赚赔。</p>
   </div>
+  <div class="review-part early-editor">
+    <div class="chips"><button type="button" class="cus" data-early-toggle aria-pressed="${earlyMarked(n)}">提前止盈</button></div>
+    <div class="chips${earlyMarked(n)?"":" hidden"}" data-early-options role="group" aria-label="平仓后首先触及的价位">${[["pending","待核实"],["tp","先到原止盈"],["sl","先到原止损"]].map(([key,label])=>`<button type="button" class="cus" data-early-outcome="${key}" aria-pressed="${earlyOutcome(n)===key}">${label}</button>`).join("")}</div>
+    <p class="note" style="margin:6px 0 0">按平仓后的行情填写，只记首次触价。</p>
+  </div>
   <label class="field">复盘记录<textarea data-f="text" rows="6" placeholder="记录交易经过、自己的想法，以及下次的改进做法">${esc(n.text)}</textarea></label>
   <div class="edfoot"><span data-st>改动会自动保存</span><button type="button" class="btn ghost" data-del>删除这笔交易</button></div></div>`;
 }
@@ -953,13 +994,23 @@ function bindEditor(id){
   const t={id,...S.trades.get(id)};
   const draft=()=>S.drafts[id]||(S.drafts[id]=JSON.parse(JSON.stringify(noteOf(t))));
   const st=ed.querySelector("[data-st]");
-  const save=(delay)=>{clearTimeout(timers[id]);st.textContent="正在保存…";
-    timers[id]=setTimeout(async()=>{const n=draft();try{await putNote(id,{...n,tags:[...n.tags]});st.textContent="已保存"}catch(e){st.textContent="保存失败，再改一下会重试"}},delay)};
+  const save=(delay,done)=>{clearTimeout(timers[id]);st.textContent="正在保存…";
+    timers[id]=setTimeout(async()=>{const n=draft();try{await putNote(id,{...n,tags:[...n.tags]});st.textContent="已保存";if(done)done()}catch(e){st.textContent="保存失败，再改一下会重试"}},delay)};
   ed.addEventListener("click",async e=>{
     const b=e.target.closest("button");if(!b)return;
     const n=draft();
     if(b.dataset.exec){n.execution=n.execution===b.dataset.exec?"":b.dataset.exec;
       ed.querySelectorAll("[data-exec]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.exec===n.execution));save(300)}
+    else if(b.hasAttribute("data-early-toggle")){
+      n.earlyExit=!earlyMarked(n);
+      b.setAttribute("aria-pressed",n.earlyExit);
+      ed.querySelector("[data-early-options]").classList.toggle("hidden",!n.earlyExit);
+      save(0,()=>{if(!n.earlyExit&&S.onlyEarly){if(S.openId===id)S.openId=null;renderList()}});
+    }else if(b.dataset.earlyOutcome){
+      n.earlyExit=true;n.earlyExitOutcome=b.dataset.earlyOutcome;
+      ed.querySelectorAll("[data-early-outcome]").forEach(x=>x.setAttribute("aria-pressed",x===b));
+      save(0);
+    }
     else if(b.hasAttribute("data-del")){if(!confirm("删除这笔交易和它的备注？删除后无法恢复。"))return;delete S.drafts[id];S.openId=null;try{await delTrade(id);toast("已删除")}catch(e){toast("删除失败，请重试")}}
   });
   ed.addEventListener("input",e=>{
@@ -1257,11 +1308,12 @@ $("#mkSeg").addEventListener("click",async e=>{const b=e.target.closest("[data-m
 $("#viewSeg").addEventListener("click",async e=>{const b=e.target.closest("[data-v]");if(!b)return;await flush(S.openId);S.view=b.dataset.v;
   document.querySelectorAll("#viewSeg button").forEach(x=>x.setAttribute("aria-pressed",x===b));
   $("#vList").classList.toggle("hidden",S.view!=="list");$("#vLib").classList.toggle("hidden",S.view!=="lib");render()});
+$("#onlyEarly").addEventListener("change",async e=>{await flush(S.openId);S.onlyEarly=e.target.checked;S.openId=null;renderList()});
 $("#onlyTodo").addEventListener("change",async e=>{await flush(S.openId);S.onlyTodo=e.target.checked;renderList()});
 $("#list").addEventListener("click",async e=>{const b=e.target.closest("[data-open]");if(!b)return;const id=b.dataset.open;
   const prev=S.openId;await flush(prev);S.openId=isDesktopList()?id:(prev===id?null:id);renderList();renderTop()});
 $("#lib").addEventListener("click",async e=>{const b=e.target.closest("[data-jump]");if(!b)return;
-  S.openId=b.dataset.jump;S.onlyTodo=false;$("#onlyTodo").checked=false;$("#viewSeg [data-v=list]").click();
+  S.openId=b.dataset.jump;S.onlyTodo=false;S.onlyEarly=false;$("#onlyTodo").checked=false;$("#onlyEarly").checked=false;$("#viewSeg [data-v=list]").click();
   setTimeout(()=>{const el=document.getElementById("t-"+S.openId);if(el)el.scrollIntoView({block:"center"})},60)});
 $("#bBindData").addEventListener("click",async()=>{
   if(S.fileHandle&&!(await handlePermission(S.fileHandle,true)))return;

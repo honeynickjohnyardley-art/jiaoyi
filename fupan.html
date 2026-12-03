@@ -398,7 +398,7 @@ const RELEASE_TRADES={
   "A50-20261119183915":{"market":"A50","marketName":"China A50 CFD","side":"long","qty":1,"openTime":"2026-11-20 10:39:15","closeTime":"2026-11-20 11:01:13","openPrice":12550,"closePrice":12500,"pnl":-50,"source":"import","tz":"北京","note":{"tags":[],"text":"","lesson":"","tp":null,"sl":null,"after":"","riskAmount":null,"execution":"","afterVerified":false}},
   "USTECH100CFD-20261118180829":{"market":"USTECH100CFD","marketName":"US Tech 100 CFD","side":"short","qty":0.1,"openTime":"2026-11-19 10:08:29","closeTime":"2026-11-19 14:45:25","openPrice":27357.4,"closePrice":27558.2,"pnl":-20.08,"source":"import","tz":"北京","note":{"tags":[],"text":"","lesson":"","tp":null,"sl":null,"after":"","riskAmount":null,"execution":"","afterVerified":false}},
   "NNQ-20261130095313":{"market":"NNQ","marketName":"纳米纳斯达克100指数期货 NNQ2612.US","side":"short","qty":1,"openTime":"2026-11-30 09:53:13","closeTime":"2026-11-30 21:35:19","openPrice":27002,"closePrice":26923.5,"pnl":10.98,"tz":"北京","source":"manual","note":{"tags":[],"text":"富途 NNQ2612.US，1 手。市价卖空，限价买入平仓。盈利 78.5 点，毛利 15.70 美元；开仓和平仓费用各 2.36 美元，净利 10.98 美元。另有一张已撤销的触及市价买单未成交，不计入。\n\n实际：手动止盈离场，净盈利 10.98 美元。复盘：如果没有手动止盈，后续行情会触及原止损，按原计划约亏 50 美元（假设结果，不计入实际盈亏）。","lesson":"","tp":null,"sl":null,"after":"","riskAmount":null,"execution":"","afterVerified":false}},
-  "A50-20261201162815":{"market":"A50","marketName":"A50指数期货 CN2612.SG","side":"short","qty":1,"openTime":"2026-12-01 16:28:15","closeTime":"2026-12-02 10:56:29","openPrice":13033,"closePrice":12940,"pnl":88.8,"source":"manual","tz":"北京","note":{"tags":[],"text":"富途 CN2612.SG，1 手。市价卖空，限价买入平仓。盈利 93 点，毛利 93.00 美元；开仓和平仓费用各 2.10 美元，净利 88.80 美元。两张已撤销的买入挂单未计入成交。","lesson":"","tp":null,"sl":null,"after":"","riskAmount":null,"execution":"","afterVerified":false}}
+  "A50-20261201162815":{"market":"A50","marketName":"A50指数期货 CN2612.SG","side":"short","qty":1,"openTime":"2026-12-01 16:28:15","closeTime":"2026-12-02 10:56:29","openPrice":13033,"closePrice":12940,"pnl":88.8,"source":"manual","tz":"北京","note":{"tags":[],"text":"富途 CN2612.SG，1 手。市价卖空，限价买入平仓。盈利 93 点，毛利 93.00 美元；开仓和平仓费用各 2.10 美元，净利 88.80 美元。两张已撤销的买入挂单未计入成交。\n\n实际：在 12,940 手动提前止盈，扣费净赚 88.80 美元。复盘：以开仓价 13,033 做空计，原定 +150 点止盈（12,883）、-50 点止损（13,083）。从北京时间 12 月 2 日 10:56:29 平仓后，按同一合约 CN2612.SG 的行情核对先触及哪一边；顺序待核实，不计入实际盈亏。","lesson":"","tp":null,"sl":null,"after":"","riskAmount":null,"execution":"","afterVerified":false}}
 };
 const RELEASE_EXPORT_TIME_ALIASES={"A50-20261119183915":["2026-11-20 12:39:15","2026-11-20 13:01:13"],"USTECH100CFD-20261118180829":["2026-11-19 12:08:29","2026-11-19 16:45:25"]};
 const S={ready:false,trades:new Map(),mk:"ALL",side:"ALL",view:"list",onlyTodo:false,openId:null,drafts:{},mode:"local",db:null,dl:null,
@@ -713,6 +713,7 @@ async function boot(){
     applyReleaseTrades();
     applyNov27Review();
     applyReleaseReview("NNQ-20261130095313","实际：手动止盈离场，净盈利 10.98 美元。复盘：如果没有手动止盈，后续行情会触及原止损，按原计划约亏 50 美元（假设结果，不计入实际盈亏）。");
+    applyReleaseReview("A50-20261201162815","实际：在 12,940 手动提前止盈，扣费净赚 88.80 美元。复盘：以开仓价 13,033 做空计，原定 +150 点止盈（12,883）、-50 点止损（13,083）。从北京时间 12 月 2 日 10:56:29 平仓后，按同一合约 CN2612.SG 的行情核对先触及哪一边；顺序待核实，不计入实际盈亏。");
     if(await checkMarketMigration())scheduleDataFileSave(800);
     bootStage("正在生成复盘统计");
     S.ready=true;render();

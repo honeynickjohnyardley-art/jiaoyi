@@ -800,7 +800,7 @@ function reviewState(t){
   return reviewed(t)?"partial":"none";
 }
 const reviewLabel=t=>({complete:"复盘完整",partial:"部分复盘",none:"未复盘"})[reviewState(t)];
-const execLabel=v=>({follow:"按计划执行",violate:"偏离计划",unknown:"待确认"})[v]||"未评价";
+const execLabel=v=>({follow:"符合交易模式",violate:"不符合交易模式",unknown:"待确认"})[v]||"未评价";
 
 function filtered(){
   let a=[...S.trades.entries()].map(([id,t])=>({id,...withTradeTz(t)}));
@@ -983,8 +983,8 @@ function editorHtml(t,compact=false){
   const n=S.drafts[t.id]||noteOf(t);
   return `<div class="ed${compact?" simple-review":""}" data-ed="${esc(t.id)}">
   <div class="review-part">
-    <h4>这笔有没有按计划执行？</h4>
-    <div class="chips execution-chips">${[["follow","按计划执行"],["violate","有偏离"],["unknown","暂不确定"]].map(([k,label])=>`<button type="button" class="cus" data-exec="${k}" aria-pressed="${(n.execution||"")===k}">${label}</button>`).join("")}</div>
+    <h4>这笔是否符合交易模式？</h4>
+    <div class="chips execution-chips">${[["follow","符合"],["violate","不符合"],["unknown","暂不确定"]].map(([k,label])=>`<button type="button" class="cus" data-exec="${k}" aria-pressed="${(n.execution||"")===k}">${label}</button>`).join("")}</div>
     <p class="note" style="margin:6px 0 0">只看执行，不看赚赔。</p>
   </div>
   <div class="review-part early-editor">

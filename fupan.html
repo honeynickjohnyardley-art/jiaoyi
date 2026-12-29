@@ -275,13 +275,90 @@ dialog::backdrop{background:rgba(10,14,20,.5)}
 .early-months div{display:flex;gap:5px 12px;flex-wrap:wrap;font-size:12px}.early-months b{min-width:65px}
 .early-editor .chips{margin-top:7px}.early-editor .cus{min-height:34px}
 @media(max-width:470px){.early-counts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Journal visual refinement – presentation only, preserve all stored records. */
+:root{
+  --bg:#f0f3f6;--surface:#fff;--ink:#142436;--muted:#5c697a;--line:#dfe5ec;--chip:#edf1f5;
+  --gold:#95630e;--a50:#315c91;--other:#7657a6;--up:#087048;--down:#b03742;
+  --early:#80520a;--early-bg:#fff0d1;--early-border:#ead3a4;
+  --shadow:0 6px 22px rgba(22,41,64,.055)
+}
+:root[data-theme="dark"]{--early:#f5c168;--early-bg:#3b2c16;--early-border:#634a28;--shadow:0 6px 22px rgba(0,0,0,.16)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111820;--surface:#1b2530;--ink:#e7edf4;--muted:#a4aebc;--line:#344250;--chip:#293644;--up:#56c997;--down:#ff8990;--early:#f5c168;--early-bg:#3b2c16;--early-border:#634a28;--shadow:0 6px 22px rgba(0,0,0,.16)}}
+:root[data-theme="dark"]{--bg:#111820;--surface:#1b2530;--ink:#e7edf4;--muted:#a4aebc;--line:#344250;--chip:#293644;--up:#56c997;--down:#ff8990}
+.wrap{width:min(1240px,calc(100% - 40px));padding-top:24px}
+header.top{padding:16px 18px;gap:8px;box-shadow:var(--shadow);border-radius:18px;flex-wrap:wrap}
+.brand{margin-right:auto;min-width:170px}
+header.top h1{font-size:25px;font-weight:750;letter-spacing:.025em;line-height:1.25}
+.brand .eyebrow{font-size:10px;letter-spacing:.21em;font-weight:650;color:var(--muted);margin-bottom:5px}
+.brand p{font-size:12px;color:var(--muted);margin:4px 0 0}
+.btn{border-radius:10px;font-size:13px;padding:9px 13px;font-weight:550}
+.btn.primary{background:var(--a50);color:white;border-color:var(--a50)}
+:root[data-theme="dark"] .btn.primary{color:#101923}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .btn.primary{color:#101923}}
+.toolbar{gap:14px}
+.seg{border:1px solid var(--line);background:var(--chip);border-radius:12px;gap:3px}
+.seg button{min-height:36px;font-weight:500}
+.seg button[aria-pressed=true]{box-shadow:0 2px 6px rgba(0,0,0,.09)}
+.overview{margin-top:16px;gap:14px}
+.memory{background:#20344d;color:#f4f7fb;border-radius:17px;box-shadow:var(--shadow)}
+.memory .k{font-size:11px;letter-spacing:.08em}
+.memory .tag{font-size:27px;margin-top:9px}
+.memory blockquote{border-top-color:#ffffff35;font-size:13px}
+.stats>div,.quality-strip,.curve,.early-card,.trade-detail-pane,.lcard{border-radius:15px;box-shadow:var(--shadow)}
+.stats>div{min-height:82px;padding:14px 15px}
+.stats .l{font-weight:500;margin-bottom:7px}.stats .v{font-weight:750}
+.quality-strip{padding:11px 14px}.curve{padding:14px 16px}.curve-plot{height:126px}
+.early-card{margin:14px 0 12px;padding:16px 18px}
+.early-card h2{font-size:16px;font-weight:700;margin:0 0 12px;display:flex;align-items:center;gap:8px}
+.early-card h2::before{content:"";width:9px;height:9px;background:var(--early);border-radius:3px}
+.early-counts{gap:9px}
+.early-counts>div{border-radius:11px;border:1px solid var(--line);padding:11px 12px;min-width:0;background:color-mix(in srgb,var(--chip) 45%,var(--surface))}
+.early-counts>div:first-child{background:var(--early-bg);border-color:var(--early-border);color:var(--early)}
+.early-counts span{font-size:12px;font-weight:550}
+.early-counts b{font-family:var(--num);font-size:25px;line-height:1.25;display:block;margin-top:5px;font-variant-numeric:tabular-nums}
+.early-counts small{font-size:11px;margin-top:6px}
+.early-months div{border-top:1px solid var(--line);padding-top:7px}
+.listbar{gap:10px;flex-wrap:wrap;margin:21px 0 11px}
+.listbar .filter-pills{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+.listbar .filter-pills label{display:inline-flex!important;margin:0!important;padding:6px 10px;border:1px solid var(--line);border-radius:9px;background:var(--surface);font-size:12px;cursor:pointer}
+.filter-pills input{accent-color:var(--a50);margin:0}
+.filter-pills label:has(input:checked){border-color:var(--a50);color:var(--a50);font-weight:650}
+.filter-pills label:has(#onlyEarly:checked){border-color:var(--early-border);background:var(--early-bg);color:var(--early)}
+.section-kicker{font-size:15px;font-weight:700;color:var(--ink);margin-right:5px}
+.month{font-weight:650;letter-spacing:.02em}
+.trade{border-radius:12px;box-shadow:0 2px 8px rgba(17,24,39,.035);border-left-width:3px}
+.trade>.sum{padding:13px 14px;gap:5px 12px}
+.trade .pnl{font-weight:750}
+.trade .l1,.compact-top{flex-wrap:wrap;gap:6px}
+.compact-bottom{flex-wrap:wrap;gap:5px 9px}
+.compact-tag{max-width:none;white-space:normal;margin-left:0;font-size:11px}
+.trade .flags,.detail-flags{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-top:5px}
+.trade .flags{grid-column:1/-1}
+.trade .compact-main .flags{margin-top:7px}
+.early-badge,.outcome-badge{display:inline-flex;align-items:center;white-space:nowrap;gap:5px;font-size:11.5px;font-weight:650;line-height:1.5;border-radius:6px;padding:3px 8px;border:1px solid var(--line);color:var(--muted);background:var(--chip)}
+.early-badge{background:var(--early-bg);border-color:var(--early-border);color:var(--early)}
+.early-badge::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.outcome-badge.tp{color:var(--up);background:color-mix(in srgb,var(--up) 8%,var(--surface));border-color:color-mix(in srgb,var(--up) 25%,var(--line))}
+.outcome-badge.sl{color:var(--down);background:color-mix(in srgb,var(--down) 8%,var(--surface));border-color:color-mix(in srgb,var(--down) 25%,var(--line))}
+.detail-hero{padding:18px;}.detail-title{flex-wrap:wrap;gap:5px;padding-right:94px}
+.detail-flags:empty{display:none}.detail-flags{margin-top:10px}
+.early-editor{padding:12px!important;border:1px solid var(--line)!important;border-radius:11px!important;background:color-mix(in srgb,var(--chip) 40%,var(--surface))!important}
+.early-editor [data-early-toggle][aria-pressed=true]{background:var(--early-bg)!important;color:var(--early)!important;border-color:var(--early-border)!important}
+.early-editor [data-early-outcome][aria-pressed=true]{background:var(--a50)!important;color:#fff!important;border-color:var(--a50)!important}
+.trade-detail-pane .simple-review{gap:16px}
+.review-pill{margin-top:2px}
+.trade .snip{line-height:1.45}
+@media(max-width:900px){.wrap{width:calc(100% - 28px);padding-top:14px}.overview{gap:10px}.curve-plot{height:125px}.memory{min-height:0}.memory blockquote{max-height:160px;overflow:auto}}
+@media(max-width:620px){.wrap{width:calc(100% - 24px);padding-top:12px}header.top{padding:13px;gap:7px}.brand{flex:1 0 100%;margin-bottom:5px}.brand h1{font-size:25px!important}.brand p{font-size:11px}header.top .btn{flex:1 1 calc(50% - 8px);padding:9px 6px;min-height:40px}.early-card{padding:13px}.early-counts{grid-template-columns:repeat(2,minmax(0,1fr))}.stats>div{min-height:75px;padding:11px}.stats .v{font-size:21px}.trade>.sum{padding:12px 10px;gap:5px 8px}.trade .when{font-size:11px}.trade .pnl{font-size:20px}.trade .l2{font-size:12px}.trade .l2 .num{font-size:13px}.trade .l1 .when{flex-basis:100%}.listbar{align-items:flex-start}.section-kicker{flex-basis:100%}.listbar .filter-pills label{padding:8px 9px;min-height:35px}.curve{padding:12px}.seg button{white-space:normal;line-height:1.25;overflow-wrap:anywhere}}
+
 </style>
 </head>
 <body>
 
 <div class="wrap">
   <header class="top">
-    <h1>复盘本</h1>
+    <div class="brand"><div class="eyebrow">TRADING JOURNAL</div><h1>交易复盘本</h1><p>关注执行质量，而不只是盈亏</p></div>
     <button class="btn" id="bBindData" title="选择或创建复盘数据.json，之后每次修改都会自动写入">授权数据文件</button>
     <button class="btn" id="bAdd">手动添加</button>
     <button class="btn primary" id="bImport">导入记录</button>
@@ -315,8 +392,7 @@ dialog::backdrop{background:rgba(10,14,20,.5)}
 
   <section id="vList">
     <div class="listbar">
-      <div><label><input type="checkbox" id="onlyTodo"> 只看未完成复盘的</label>
-      <label style="display:inline-block;margin-left:10px"><input type="checkbox" id="onlyEarly"> 只看提前止盈</label></div>
+      <div class="filter-pills"><span class="section-kicker">交易记录</span><label><input type="checkbox" id="onlyTodo"> 未完成复盘</label><label><input type="checkbox" id="onlyEarly"> 只看提前止盈</label></div>
       <span class="note" id="saveState"></span>
     </div>
     <div id="list"></div>
@@ -947,23 +1023,28 @@ function bindCurveHover(){
   draw();
 }
 
+function earlyBadges(n){
+  if(!earlyMarked(n))return "";
+  const outcome=earlyOutcome(n);
+  return `<span class="early-badge">提前止盈</span><span class="outcome-badge ${outcome}">${({tp:"先到原止盈",sl:"先到原止损",pending:"待核实"})[outcome]}</span>`;
+}
 function rowSummary(t,compact=false){
   const i=mkInfo(t.market),n=noteOf(t);
-  const snip=(n.lesson||n.text||"").trim();
+  const snip=(n.lesson||n.text||"").trim(),early=earlyBadges(n);
   if(compact){
     const tag=`<span class="tg compact-tag ${reviewState(t)==="complete"?"good":""}">${reviewLabel(t)}</span>`;
-    return `<div class="compact-main"><div class="compact-top"><span class="mk">${esc(i.name)}</span><span class="side">${t.side==="long"?"做多":"做空"}${t.qty&&t.qty!==1?" "+t.qty:""}</span><span class="when">${md(t.openTime)} ${timezoneBadge(t)}</span></div><div class="compact-bottom"><span class="num">${fmtP(t.openPrice,i.dp)} → ${fmtP(t.closePrice,i.dp)}</span><span class="hd">${hold(t.openTime,t.closeTime)}</span>${tag}</div></div><div class="pnl ${cls(t.pnl)}">${fmtPnl(t.pnl)}</div>`;
+    return `<div class="compact-main"><div class="compact-top"><span class="mk">${esc(i.name)}</span><span class="side">${t.side==="long"?"做多":"做空"}${t.qty&&t.qty!==1?" "+t.qty:""}</span><span class="when">${md(t.openTime)} ${timezoneBadge(t)}</span></div><div class="compact-bottom"><span class="num">${fmtP(t.openPrice,i.dp)} → ${fmtP(t.closePrice,i.dp)}</span><span class="hd">${hold(t.openTime,t.closeTime)}</span>${tag}</div>${early?`<div class="flags">${early}</div>`:""}</div><div class="pnl ${cls(t.pnl)}">${fmtPnl(t.pnl)}</div>`;
   }
   return `<div class="l1"><span class="mk">${esc(i.name)}</span><span class="side">${t.side==="long"?"做多":"做空"}${t.qty&&t.qty!==1?" "+t.qty:""}</span><span class="when">${md(t.openTime)} ${timezoneBadge(t)}</span></div>
   <div class="pnl ${cls(t.pnl)}">${fmtPnl(t.pnl)}</div>
   <div class="l2"><span class="num">${fmtP(t.openPrice,i.dp)}</span> → <span class="num">${fmtP(t.closePrice,i.dp)}</span>　<span class="hd">持仓 ${hold(t.openTime,t.closeTime)}</span></div>
-  ${snip?`<div class="snip">${esc(snip)}</div>`:""}<div class="review-pill ${reviewState(t)}">${reviewLabel(t)}</div>`;
+  ${early?`<div class="flags">${early}</div>`:""}${snip?`<div class="snip">${esc(snip)}</div>`:""}<div class="review-pill ${reviewState(t)}">${reviewLabel(t)}</div>`;
 }
 function isDesktopList(){return window.matchMedia&&window.matchMedia("(min-width:900px)").matches}
 function detailHtml(t){
   if(!t)return `<div class="detail-empty"><div><b>选择一笔交易</b>左侧点击交易后，在这里完成复盘。</div></div>`;
   const i=mkInfo(t.market);
-  return `<div class="detail-card" style="--mc:${i.color}"><div class="detail-hero"><div class="detail-title"><span class="mk">${esc(i.name)}</span><span class="side">${t.side==="long"?"做多":"做空"}${t.qty&&t.qty!==1?" "+t.qty:""}</span><span class="when">${md(t.openTime)} ${timezoneBadge(t)}</span></div><div class="detail-pnl ${cls(t.pnl)}">${fmtPnl(t.pnl)}</div><div class="detail-price">${fmtP(t.openPrice,i.dp)} → ${fmtP(t.closePrice,i.dp)}</div><div class="detail-meta"><span class="detail-label">平仓</span>${md(t.closeTime)} ${timezoneBadge(t)}　·　<span class="detail-label">持仓</span>${hold(t.openTime,t.closeTime)}</div></div>${editorHtml(t,true)}</div>`;
+  return `<div class="detail-card" style="--mc:${i.color}"><div class="detail-hero"><div class="detail-title"><span class="mk">${esc(i.name)}</span><span class="side">${t.side==="long"?"做多":"做空"}${t.qty&&t.qty!==1?" "+t.qty:""}</span><span class="when">${md(t.openTime)} ${timezoneBadge(t)}</span></div><div class="detail-pnl ${cls(t.pnl)}">${fmtPnl(t.pnl)}</div><div class="detail-price">${fmtP(t.openPrice,i.dp)} → ${fmtP(t.closePrice,i.dp)}</div><div class="detail-meta"><span class="detail-label">平仓</span>${md(t.closeTime)} ${timezoneBadge(t)}　·　<span class="detail-label">持仓</span>${hold(t.openTime,t.closeTime)}</div><div class="detail-flags">${earlyBadges(noteOf(t))}</div></div>${editorHtml(t,true)}</div>`;
 }
 function renderList(){
   let list=filtered();if(S.onlyTodo)list=list.filter(t=>reviewState(t)!=="complete"||t.id===S.openId);
@@ -984,7 +1065,7 @@ function renderList(){
 }
 function patchRow(id){
   const el=document.getElementById("t-"+id);const t=S.trades.get(id);
-  if(el&&t)el.querySelector(".sum").innerHTML=rowSummary({id,...t},isDesktopList());
+  if(el&&t){el.querySelector(".sum").innerHTML=rowSummary({id,...t},isDesktopList());if(S.openId===id){const flags=document.querySelector(".detail-flags");if(flags)flags.innerHTML=earlyBadges(noteOf(t))}}
 }
 
 /* ---------- editor ---------- */
@@ -997,7 +1078,7 @@ function editorHtml(t,compact=false){
     <p class="note" style="margin:6px 0 0">只看执行，不看赚赔。</p>
   </div>
   <div class="review-part early-editor">
-    <div class="chips"><button type="button" class="cus" data-early-toggle aria-pressed="${earlyMarked(n)}">提前止盈</button></div>
+    <h4>提前止盈复盘</h4><div class="chips"><button type="button" class="cus" data-early-toggle aria-pressed="${earlyMarked(n)}">提前止盈</button></div>
     <div class="chips${earlyMarked(n)?"":" hidden"}" data-early-options role="group" aria-label="平仓后首先触及的价位">${[["pending","待核实"],["tp","先到原止盈"],["sl","先到原止损"]].map(([key,label])=>`<button type="button" class="cus" data-early-outcome="${key}" aria-pressed="${earlyOutcome(n)===key}">${label}</button>`).join("")}</div>
     <p class="note" style="margin:6px 0 0">按平仓后的行情填写，只记首次触价。</p>
   </div>
